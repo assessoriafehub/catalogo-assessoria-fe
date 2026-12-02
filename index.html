@@ -43,7 +43,7 @@ button{font-family:inherit;cursor:pointer}input,select{font-family:inherit;font-
 .rsec ul{margin:0;padding-left:16px;display:flex;flex-direction:column;gap:5px}
 .rsec li{font-size:.85rem;line-height:1.42}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
-.hwrap{max-width:1040px;margin:0 auto;display:flex;align-items:center;gap:12px;padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hwrap{max-width:1040px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .brand{display:flex;align-items:center;gap:12px;min-width:0;margin-right:auto}
 .flor{width:42px;height:44px;flex-shrink:0;color:var(--accent)}
 @media(max-width:560px){.flor{width:34px;height:36px}.brand b{font-size:clamp(1rem,4.4vw,1.3rem)}.sizebtn .sztxt{display:none}.sizebtn{padding:9px 11px;margin-right:6px}.vipbtn{padding:8px 11px;font-size:.78rem;margin-right:6px}.cartbtn{padding:8px 12px;font-size:.8rem}.hwrap{gap:8px}}
@@ -186,7 +186,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 
 <header hidden id="hdr"><div class="hwrap">
   <div class="brand"><svg class="flor" viewBox="0 0 44 46" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 20C22 28 19 33 22 44"/><path d="M22 34C17 31 13 32 11 36C15 38 19 37 22 34Z"/><path d="M22 28C26 26 30 27 32 30C28 33 24 32 22 28Z"/></g><g transform="translate(22 14)" stroke="currentColor" stroke-width="1.5"><ellipse cx="0" cy="-7.5" rx="3.3" ry="6.4" transform="rotate(0)"/><ellipse cx="0" cy="-7.5" rx="3.3" ry="6.4" transform="rotate(60)"/><ellipse cx="0" cy="-7.5" rx="3.3" ry="6.4" transform="rotate(120)"/><ellipse cx="0" cy="-7.5" rx="3.3" ry="6.4" transform="rotate(180)"/><ellipse cx="0" cy="-7.5" rx="3.3" ry="6.4" transform="rotate(240)"/><ellipse cx="0" cy="-7.5" rx="3.3" ry="6.4" transform="rotate(300)"/><circle cx="0" cy="0" r="2.8" fill="currentColor" stroke="none"/></g></svg><b>Seja bem-vinda à nossa assessoria</b></div>
-  <button class="sizebtn" id="sizeBtn"><span aria-hidden="true">📏</span><span class="sztxt"> Medidas</span></button><button class="sizebtn" id="rulesBtn"><span aria-hidden="true">📋</span><span class="sztxt"> Regras do grupo</span></button><button class="vipbtn" id="vipBtn" hidden onclick="toggleVIP()">✨ Área VIP</button><button class="cartbtn" id="openCart">Sacola <span class="badge" id="badge" hidden>0</span></button>
+  <button class="sizebtn" id="sizeBtn"><span aria-hidden="true">📏</span><span class="sztxt"> Medidas</span></button><button class="sizebtn" id="rulesBtn"><span aria-hidden="true">📋</span><span class="sztxt"> Regras do grupo</span></button><a class="sizebtn" id="ordersBtn" href="https://meuspedidos.netlify.app/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center"><span aria-hidden="true">📦</span><span class="sztxt"> Acompanhe seus pedidos</span></a><button class="vipbtn" id="vipBtn" hidden onclick="toggleVIP()">✨ Área VIP</button><button class="cartbtn" id="openCart">Sacola <span class="badge" id="badge" hidden>0</span></button>
 </div></header>
 
 <div class="wrap" hidden id="main">
@@ -450,6 +450,9 @@ var ITEMS=[{"marca":"MANIE","codigo":"VE261A","desc":"VESTIDO TELA CROCHET PAET�
     box.appendChild(el('div',{style:'font-size:3rem;line-height:1'},'✅'));
     box.appendChild(el('div',{style:'font-family:var(--display);font-size:1.5rem;font-weight:600'},'Pedido enviado!'));
     box.appendChild(el('div',{class:'muted',style:'color:var(--muted);font-size:.9rem;max-width:300px'},'Recebemos seu pedido. Para finalizar de verdade, é só tocar em ENVIAR na mensagem que abriu no WhatsApp. 💛'));
+    box.appendChild(el('div',{style:'font-weight:600;font-size:.95rem;margin-top:6px'},'Agora confira se subiu direitinho! 🎉'));
+    box.appendChild(el('div',{class:'muted',style:'color:var(--muted);font-size:.88rem;max-width:300px'},'Dá pra acompanhar o status do seu pedido e ver se subiu certinho no nosso sistema — com um clique só 👇'));
+    box.appendChild(el('a',{href:'https://meuspedidos.netlify.app/',target:'_blank',rel:'noopener',class:'cartbtn',style:'text-decoration:none;display:inline-flex;align-items:center;gap:6px;margin-top:6px'},'🔎 Acompanhar meus pedidos'));
     dr.appendChild(box);
     var foot=el('div',{class:'foot'});
     var zap=el('button',{class:'go',text:'Reabrir WhatsApp'});
