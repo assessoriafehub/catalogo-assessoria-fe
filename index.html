@@ -240,6 +240,7 @@ var ITEMS=[{"marca": "LILY BELLE", "codigo": "14267", "desc": "Blusa Tricoline E
   var PAL=[['#8a3b52','#b55d74'],['#3f6d7d','#5f93a3'],['#6d5a3f','#a3875f'],['#4a5d3f','#789a5f'],['#5a3f6d','#8a6fa3'],['#7d5a3f','#b5825d'],['#3f5a6d','#5f82a3'],['#6d3f4a','#a35f6f']];
   function el(t,a){var e=document.createElement(t);a=a||{};for(var k in a){if(k==='class')e.className=a[k];else if(k==='text')e.textContent=a[k];else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2).toLowerCase(),a[k]);else if(a[k]!=null)e.setAttribute(k,a[k]);}for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(typeof c==='string'?document.createTextNode(c):c);}return e;}
   function keyOf(it){return (it.marca+'|'+it.codigo+'|'+it.desc).replace(/\s+/g,'_');}
+  function cartKey(it,cor,tam){return (it.marca+'|'+it.codigo+'|'+it.desc+'|'+(cor||'')+'|'+(tam||'')).replace(/\s+/g,'_');}
   function grad(it){var h=0,s=(it.marca+it.codigo+it.desc);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;var p=PAL[h%PAL.length];return 'linear-gradient(145deg,'+p[0]+','+p[1]+')';}
   function assessoria(sub){return sub<=0?0:(sub<=600?60:Math.round(sub*0.10*100)/100);}
   function waText(){var L=['*PEDIDO - Catalogo Assessoria*',''];if(CLIENTE)L.push('Cliente: '+CLIENTE);if(CPFOK)L.push('CPF: '+CPFOK);if(CLIENTE||CPFOK)L.push('');var sub=0,n=0;for(var k in cart){var c=cart[k];var v=(Number(c.valor)||0)*c.qty;sub+=v;n+=c.qty;L.push('- '+c.qty+'x '+c.marca+' '+c.desc+(c.tam?' (tam '+c.tam+')':'')+(c.cor?' - '+c.cor:'')+((c.valor_base!=null&&Number(c.valor)>Number(c.valor_base)+0.001)?' (+12% ICMS)':'')+' - '+money(v));var im=c.img?((/^https?:/.test(c.img))?c.img:(location.origin+'/'+c.img)):'';if(im)L.push('   foto: '+im);}var pecasV=0,icmsV=0;for(var kk in cart){var cc=cart[kk];var bb=(cc.valor_base!=null?Number(cc.valor_base):Number(cc.valor))||0;pecasV+=bb*cc.qty;icmsV+=((Number(cc.valor)||0)-bb)*cc.qty;}var ass=assessoria(sub);L.push('');L.push('Valor das pecas ('+n+'): '+money(pecasV));if(icmsV>0.001)L.push('ICMS (12%): '+money(icmsV));L.push('Assessoria: '+money(ass));L.push('*Total: '+money(sub+ass)+'*');if(OBS&&OBS.trim()){L.push('');L.push('\ud83d\udcdd Obs: '+OBS.trim());}return L.join('\n');}
@@ -304,7 +305,7 @@ var ITEMS=[{"marca": "LILY BELLE", "codigo": "14267", "desc": "Blusa Tricoline E
     if(it.lanc)ph.appendChild(el('div',{class:'lanc',text:'Lançamento '+it.lanc}));
     if(it.selo)ph.appendChild(el('div',{class:'selo',text:it.selo}));
     if(it.img){ph.style.cursor='zoom-in';ph.addEventListener('click',function(){openLightbox(it);});}
-    var k=keyOf(it),inCart=!!cart[k];
+    var baseK=keyOf(it),inCart=Object.keys(cart).some(function(kk){return kk===baseK||kk.indexOf(baseK+'|')===0;});
     var allSizes=itSizes(it),cors=itCores(it);
     function curAv(){return it.avail||null;}
     var corsShown=(curAv()?cors.filter(function(c){return it.avail[c]&&it.avail[c].length;}):cors);
@@ -335,7 +336,7 @@ var ITEMS=[{"marca": "LILY BELLE", "codigo": "14267", "desc": "Blusa Tricoline E
     ].forEach(function(x){if(x)body.appendChild(x);});
     return el('div',{class:'card'},ph,body);
   }
-  function addToCart(it,cor,tam){var k=keyOf(it);if(cart[k]){cart[k].qty++;if(cor)cart[k].cor=cor;if(tam)cart[k].tam=tam;}else cart[k]={marca:it.marca,codigo:it.codigo,desc:it.desc,cor:(cor||''),grade:it.grade,valor:it.valor,valor_base:(it.valor_base!=null?it.valor_base:it.valor),img:it.img,tam:(tam||''),qty:1,tamanhos:(it.tamanhos||null),cores:(it.cores||null),reqCor:(itCores(it).length?1:0),reqTam:((itSizes(it).length||it.liveVesti)?1:0)};saveCart();updateBadge();render();toast('Adicionado à sacola');}
+  function addToCart(it,cor,tam){var k=cartKey(it,cor,tam);if(cart[k]){cart[k].qty++;if(cor)cart[k].cor=cor;if(tam)cart[k].tam=tam;}else cart[k]={marca:it.marca,codigo:it.codigo,desc:it.desc,cor:(cor||''),grade:it.grade,valor:it.valor,valor_base:(it.valor_base!=null?it.valor_base:it.valor),img:it.img,tam:(tam||''),qty:1,tamanhos:(it.tamanhos||null),cores:(it.cores||null),reqCor:(itCores(it).length?1:0),reqTam:((itSizes(it).length||it.liveVesti)?1:0)};saveCart();updateBadge();render();toast('Adicionado à sacola');}
   function updateBadge(){var n=0;for(var k in cart)n+=cart[k].qty;var b=document.getElementById('badge');if(n>0){b.hidden=false;b.textContent=n;}else b.hidden=true;}
   function openLightbox(it){
     var root=document.getElementById('lboxRoot');root.textContent='';
