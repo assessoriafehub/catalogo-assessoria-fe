@@ -79,6 +79,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 @media(max-width:860px){
   .layout{display:block}
   .filterbtn{display:inline-flex}
+  .brandbar{display:flex}
+  .brandhint{display:block}
   .side{position:fixed;top:0;left:0;height:100%;max-height:none;width:85%;max-width:320px;z-index:56;border-radius:0;border:none;transform:translateX(-100%);transition:transform .25s ease}
   .side.open{transform:none}
   .sidex{display:block}
@@ -167,6 +169,14 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .inappwarn{background:#fff3cd;border:1px solid #ffdf7e;color:#5c4400;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:.82rem;line-height:1.45;text-align:left;display:flex;flex-direction:column;gap:8px}
 .inappwarn b{color:#4a3500}
 .inappwarn .cp{background:#5c4400;color:#fff;border:none;border-radius:9px;padding:10px;font-weight:600;font-size:.84rem;cursor:pointer;font-family:inherit}
+.brandbar{display:none;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.brandbar::-webkit-scrollbar{display:none}
+.brandbar .bchip{flex:0 0 auto;white-space:nowrap;background:var(--surface);border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:8px 15px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:inherit}
+.brandbar .bchip .n{font-size:.72rem;color:var(--muted);margin-left:5px}
+.brandbar .bchip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.brandbar .bchip[aria-pressed="true"] .n{color:rgba(255,255,255,.85)}
+.brandhint{display:none;font-size:.74rem;color:var(--muted);margin:0 0 7px;padding-left:2px;font-weight:500}
+@media(max-width:860px){.brandbar{display:flex}.brandhint{display:block}}
 </style>
 
 <div class="screen" id="gate"><div class="box">
@@ -195,7 +205,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 </div></header>
 
 <div class="wrap" hidden id="main">
-  <button class="filterbtn" id="filterBtn">⚙ Filtros</button>
+  <button class="filterbtn" id="filterBtn">🏷 Marcas e filtros</button>
   <div class="layout">
     <aside class="side" id="side">
       <div class="sidehead"><b>Filtros</b><button class="sidex" id="sideClose">×</button></div>
@@ -205,7 +215,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
       <button class="clearf" id="clearF">Limpar filtros</button>
     </aside>
     <div class="maincol">
-      <div id="vipBanner" hidden class="vipbanner">✨ <b>Área exclusiva VIP</b> — marcas selecionadas só para você.<button class="vipback" onclick="toggleVIP()">← Voltar ao catálogo</button></div><input id="q" class="search" type="search" placeholder="Buscar peça, cor, código…">
+      <div id="vipBanner" hidden class="vipbanner">✨ <b>Área exclusiva VIP</b> — marcas selecionadas só para você.<button class="vipback" onclick="toggleVIP()">← Voltar ao catálogo</button></div><div class="brandhint">Marcas — deslize para o lado e toque:</div><div class="brandbar" id="brandbar"></div><input id="q" class="search" type="search" placeholder="Buscar peça, cor, código…">
       <div class="count" id="count"></div>
       <div class="grid" id="grid"></div>
     </div>
@@ -261,7 +271,7 @@ var ITEMS=[{"marca": "BARDÔH", "codigo": "", "desc": "Macacão tomara-que-caia 
   function recompute(){var base=ITEMS.filter(emModo);ALLSIZES=(function(){var o={};base.forEach(function(it){itSizes(it).forEach(function(s){if(s)o[s]=1;});});return Object.keys(o).sort(function(a,b){return sizeKey(a)<sizeKey(b)?-1:1;});})();
   ALLCORES=(function(){var o={};base.forEach(function(it){itCores(it).forEach(function(c){if(c)o[c]=1;});});return Object.keys(o).sort();})();
   MCOUNT=(function(){var o={};base.forEach(function(it){o[it.marca]=(o[it.marca]||0)+1;});return o;})();}
-  function toggleVIP(){modoVIP=!modoVIP;fMarca='TODAS';fSizes={};fCores={};recompute();buildFilters();render();updateVIPbtn();closeSide();try{window.scrollTo(0,0);}catch(e){}}
+  function toggleVIP(){modoVIP=!modoVIP;fMarca='TODAS';fSizes={};fCores={};recompute();buildFilters();buildBrandBar();render();updateVIPbtn();updateFilterBtnLabel();closeSide();try{window.scrollTo(0,0);}catch(e){}}
   function updateVIPbtn(){var b=document.getElementById('vipBtn');if(b){b.hidden=!VIP;b.textContent=modoVIP?'← Catálogo':'✨ Área VIP';b.classList.toggle('on',modoVIP);}var bn=document.getElementById('vipBanner');if(bn)bn.hidden=!modoVIP;}
   window.toggleVIP=toggleVIP;
   recompute();
@@ -293,14 +303,20 @@ var ITEMS=[{"marca": "BARDÔH", "codigo": "", "desc": "Macacão tomara-que-caia 
   try{if(sessionStorage.getItem('fe_access')==='1'&&CPFOK){if(sessionStorage.getItem('fe_rules')==='1'){setTimeout(openCatalog,0);}else{setTimeout(showRules,0);}}}catch(e){}
   function openSide(){document.getElementById('side').classList.add('open');document.getElementById('sideov').classList.add('open');}
   function closeSide(){document.getElementById('side').classList.remove('open');document.getElementById('sideov').classList.remove('open');}
-  function openCatalog(){document.getElementById('gate').hidden=true;document.getElementById('rulesScreen').hidden=true;document.getElementById('hdr').hidden=false;document.getElementById('main').hidden=false;updateVIPbtn();buildFilters();render();updateBadge();loadLiveVesti();
+  function openCatalog(){document.getElementById('gate').hidden=true;document.getElementById('rulesScreen').hidden=true;document.getElementById('hdr').hidden=false;document.getElementById('main').hidden=false;updateVIPbtn();buildFilters();buildBrandBar();render();updateFilterBtnLabel();updateBadge();loadLiveVesti();
     document.getElementById('filterBtn').addEventListener('click',openSide);
     document.getElementById('sideClose').addEventListener('click',closeSide);
     document.getElementById('sideov').addEventListener('click',closeSide);
-    document.getElementById('clearF').addEventListener('click',function(){fMarca='TODAS';fSizes={};fCores={};buildFilters();render();});}
+    document.getElementById('clearF').addEventListener('click',function(){fMarca='TODAS';fSizes={};fCores={};buildFilters();buildBrandBar();render();updateFilterBtnLabel();});}
+  function updateFilterBtnLabel(){var b=document.getElementById('filterBtn');if(!b)return;b.textContent=(fMarca&&fMarca!=='TODAS')?('🏷 '+fMarca):'🏷 Marcas e filtros';}
+  function buildBrandBar(){var bb=document.getElementById('brandbar');if(!bb)return;bb.textContent='';
+    function chip(m,label,count){var b=el('button',{class:'bchip','aria-pressed':(m===fMarca?'true':'false')});b.appendChild(el('span',{text:label}));if(count!=null)b.appendChild(el('span',{class:'n',text:String(count)}));b.addEventListener('click',function(){fMarca=m;buildFilters();buildBrandBar();render();updateFilterBtnLabel();try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(e){}});return b;}
+    bb.appendChild(chip('TODAS','Todas',ITEMS.filter(emModo).length));
+    (modoVIP?MARCAS_VIP:MARCAS).forEach(function(m){bb.appendChild(chip(m,m,MCOUNT[m]||0));});
+  }
   function buildFilters(){
     var mc=document.getElementById('fMarcas');mc.textContent='';
-    function mk(m,label,count){var b=el('button',{class:'mitem','aria-pressed':(m===fMarca)});b.appendChild(el('span',{text:label}));if(count!=null)b.appendChild(el('span',{class:'c',text:String(count)}));b.addEventListener('click',function(){fMarca=m;buildFilters();render();closeSide();});return b;}
+    function mk(m,label,count){var b=el('button',{class:'mitem','aria-pressed':(m===fMarca)});b.appendChild(el('span',{text:label}));if(count!=null)b.appendChild(el('span',{class:'c',text:String(count)}));b.addEventListener('click',function(){fMarca=m;buildFilters();buildBrandBar();render();updateFilterBtnLabel();closeSide();});return b;}
     mc.appendChild(mk('TODAS','Todas',ITEMS.filter(emModo).length));
     (modoVIP?MARCAS_VIP:MARCAS).forEach(function(m){mc.appendChild(mk(m,m,MCOUNT[m]||0));});
     var ts=document.getElementById('fTams');ts.textContent='';
