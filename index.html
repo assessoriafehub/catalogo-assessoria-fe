@@ -164,9 +164,13 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .obsin:focus{outline:none;border-color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:.86rem;font-weight:500;z-index:60;box-shadow:var(--shadow)}
 @media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr);gap:11px}.photo .ph{font-size:.9rem}.card .name{font-size:.86rem}}
+.inappwarn{background:#fff3cd;border:1px solid #ffdf7e;color:#5c4400;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:.82rem;line-height:1.45;text-align:left;display:flex;flex-direction:column;gap:8px}
+.inappwarn b{color:#4a3500}
+.inappwarn .cp{background:#5c4400;color:#fff;border:none;border-radius:9px;padding:10px;font-weight:600;font-size:.84rem;cursor:pointer;font-family:inherit}
 </style>
 
 <div class="screen" id="gate"><div class="box">
+  <div class="inappwarn" id="inappwarn" hidden><b>⚠️ Para digitar, abra no navegador</b><span>Você abriu o catálogo dentro do app. Toque nos <b>três pontinhos (⋯ / ⋮)</b> no canto da tela e escolha <b>"Abrir no Safari"</b> (iPhone) ou <b>"Abrir no Chrome / navegador"</b> (Android). Ou copie o link abaixo e cole no navegador.</span><button type="button" class="cp" id="copyLink">Copiar link do catálogo</button></div>
   <div class="eyebrow">Assessoria</div>
   <h1>Catálogo exclusivo</h1>
   <p class="sub">Acesso só para clientes cadastradas. Informe seu CPF para entrar.</p>
@@ -262,6 +266,21 @@ var ITEMS=[{"marca": "LILY BELLE", "codigo": "14267", "desc": "Blusa Tricoline E
   window.toggleVIP=toggleVIP;
   recompute();
   var cpfIn=document.getElementById('cpf');
+  (function(){
+    function inApp(){var ua=navigator.userAgent||'';
+      if(/Instagram|FBAN|FBAV|FB_IAB|Line\/|MicroMessenger|Snapchat|Pinterest|TikTok|BytedanceWebview/i.test(ua))return true;
+      if(/WhatsApp/i.test(ua))return true;
+      var iOS=/iPhone|iPad|iPod/i.test(ua);
+      if(iOS){var real=/CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua)||(/Safari/i.test(ua)&&/Version\//i.test(ua));if(!real&&!window.navigator.standalone)return true;}
+      if(/Android/i.test(ua)&&/; wv\)/i.test(ua))return true;
+      return false;}
+    if(inApp()){var w=document.getElementById('inappwarn');if(w)w.hidden=false;}
+    var cl=document.getElementById('copyLink');
+    if(cl)cl.addEventListener('click',function(){var url=location.href;
+      function done(){cl.textContent='Link copiado ✓';setTimeout(function(){cl.textContent='Copiar link do catálogo';},2000);}
+      function fb(){try{var t=document.createElement('textarea');t.value=url;t.setAttribute('readonly','');t.style.position='absolute';t.style.left='-9999px';document.body.appendChild(t);t.select();document.execCommand('copy');document.body.removeChild(t);done();}catch(e){cl.textContent='Copie o link da barra de endereço';}}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done).catch(fb);}else fb();});
+  })();
   function onlyDigits(s){return (s||'').replace(/\D/g,'');}
   function fmtCPF(s){var d=(s||'').replace(/\D/g,'');return d.length===11?d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):(s||'');}
   cpfIn.addEventListener('input',function(){var d=onlyDigits(cpfIn.value).slice(0,11),o=d;if(d.length>9)o=d.replace(/(\d{3})(\d{3})(\d{3})(\d{0,2})/,'$1.$2.$3-$4');else if(d.length>6)o=d.replace(/(\d{3})(\d{3})(\d{0,3})/,'$1.$2.$3');else if(d.length>3)o=d.replace(/(\d{3})(\d{0,3})/,'$1.$2');cpfIn.value=o;});
