@@ -177,6 +177,13 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
 .brandbar .bchip[aria-pressed="true"] .n{color:rgba(255,255,255,.85)}
 .brandhint{display:none;font-size:.74rem;color:var(--muted);margin:0 0 7px;padding-left:2px;font-weight:500}
 @media(max-width:860px){.brandbar{display:flex}.brandhint{display:block}}
+.cathint{font-size:.74rem;color:var(--muted);margin:2px 0 7px;padding-left:2px;font-weight:500}
+.catbar{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;margin:0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.catbar::-webkit-scrollbar{display:none}
+.catbar .cchip{flex:0 0 auto;white-space:nowrap;background:var(--surface);border:1px solid var(--line);color:var(--fg);border-radius:999px;padding:8px 15px;font-size:.85rem;font-weight:600;cursor:pointer;font-family:inherit}
+.catbar .cchip .n{font-size:.72rem;color:var(--muted);margin-left:5px}
+.catbar .cchip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.catbar .cchip[aria-pressed="true"] .n{color:rgba(255,255,255,.85)}
 </style>
 
 <div class="screen" id="gate"><div class="box">
@@ -215,7 +222,7 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:va
       <button class="clearf" id="clearF">Limpar filtros</button>
     </aside>
     <div class="maincol">
-      <div id="vipBanner" hidden class="vipbanner">✨ <b>Área exclusiva VIP</b> — marcas selecionadas só para você.<button class="vipback" onclick="toggleVIP()">← Voltar ao catálogo</button></div><div class="brandhint">Marcas — deslize para o lado e toque:</div><div class="brandbar" id="brandbar"></div><input id="q" class="search" type="search" placeholder="Buscar peça, cor, código…">
+      <div id="vipBanner" hidden class="vipbanner">✨ <b>Área exclusiva VIP</b> — marcas selecionadas só para você.<button class="vipback" onclick="toggleVIP()">← Voltar ao catálogo</button></div><div class="brandhint">Marcas — deslize para o lado e toque:</div><div class="brandbar" id="brandbar"></div><input id="q" class="search" type="search" placeholder="Buscar por nome da peça, marca, cor…"><div class="cathint">Categorias — deslize e toque:</div><div class="catbar" id="catbar"></div>
       <div class="count" id="count"></div>
       <div class="grid" id="grid"></div>
     </div>
@@ -239,7 +246,7 @@ var ITEMS=[{"marca": "BARDÔH", "codigo": "", "desc": "Macacão tomara-que-caia 
   var CLIENTE="",CPFOK="",TIPOCLI="",CADASTRO=null,__registradoOk="",OBS="",VIP=false,modoVIP=false;
   try{CPFOK=sessionStorage.getItem('fe_cpf')||'';CLIENTE=sessionStorage.getItem('fe_nome')||'';if(CPFOK)TIPOCLI='cliente';VIP=sessionStorage.getItem('fe_vip')==='1';}catch(e){}
   var VESTI_LIVE=[
-    {marca:'GITAA',company:'gitaa',cid:'3d6b12eaa984d16',uuid:'71b085ab-6396-4eea-98ed-6c5dab233649',catalogo:'Gitaa'},
+    {marca:'GITAA',company:'gitaa',cid:'f36b1984bb259fb',uuid:'71b085ab-6396-4eea-98ed-6c5dab233649',catalogo:'Gitaa · Promoção'},
     {marca:'DADRI',company:'dadri',cid:'e86b0c45a7b0063',uuid:'2540494c-da42-4235-9db8-d5a0126fdad8',catalogo:'Dadri'},
     {marca:'KESSES',company:'kesses',cid:'436b1169d66648b',uuid:'35958706-079f-4382-83f4-840ac44a553c',catalogo:'Kesses'},
     {marca:'REKIM',company:'rekim',cid:'376af7ab8e1ed63',uuid:'8942a1cb-2788-4413-82b4-869ecd1aebbd',catalogo:'Rekim'}
@@ -260,18 +267,24 @@ var ITEMS=[{"marca": "BARDÔH", "codigo": "", "desc": "Macacão tomara-que-caia 
   function waText(){var L=['*PEDIDO - Catalogo Assessoria*',''];if(CLIENTE)L.push('Cliente: '+CLIENTE);if(CPFOK)L.push('CPF: '+fmtCPF(CPFOK));if(CLIENTE||CPFOK)L.push('');var sub=0,n=0;for(var k in cart){var c=cart[k];var v=(Number(c.valor)||0)*c.qty;sub+=v;n+=c.qty;L.push('- '+c.qty+'x '+c.marca+' '+c.desc+(c.tam?' (tam '+c.tam+')':'')+(c.cor?' - '+c.cor:'')+((c.valor_base!=null&&Number(c.valor)>Number(c.valor_base)+0.001)?' (+12% ICMS)':'')+' - '+money(v));var im=c.img?((/^https?:/.test(c.img))?c.img:(location.origin+'/'+c.img)):'';if(im)L.push('   foto: '+im);}var pecasV=0,icmsV=0;for(var kk in cart){var cc=cart[kk];var bb=(cc.valor_base!=null?Number(cc.valor_base):Number(cc.valor))||0;pecasV+=bb*cc.qty;icmsV+=((Number(cc.valor)||0)-bb)*cc.qty;}var ass=assessoria(sub);L.push('');L.push('Valor das pecas ('+n+'): '+money(pecasV));if(icmsV>0.001)L.push('ICMS (12%): '+money(icmsV));L.push('Assessoria: '+money(ass));L.push('*Total: '+money(sub+ass)+'*');if(OBS&&OBS.trim()){L.push('');L.push('\ud83d\udcdd Obs: '+OBS.trim());}return L.join('\n');}
   var cart={};try{cart=JSON.parse(localStorage.getItem('fe_cart')||'{}')||{};}catch(e){cart={};}
   function saveCart(){try{localStorage.setItem('fe_cart',JSON.stringify(cart));}catch(e){}}
-  var fMarca='TODAS',fq='',fSizes={},fCores={};
+  var fMarca='TODAS',fCat='TODAS',fq='',fSizes={},fCores={};
   function itSizes(it){if(it.tamanhos&&it.tamanhos.length)return it.tamanhos;if(it.grade)return String(it.grade).split(/[\s|,\/]+/).filter(Boolean);return [];}
   function itCores(it){if(it.cores&&it.cores.length)return it.cores;if(it.cor)return [String(it.cor)];return [];}
+  function fold(s){return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
+  var CATRULES=[['Vestidos',/vestido/],['Macacões',/macac|macaqu/],['Conjuntos',/conjunto/],['Calças',/cal[cç]a|pantalona|legging/],['Shorts',/short|bermuda/],['Saias',/saia/],['Praia',/biquini|mai[oô]|saida de praia/],['Body',/\bbody\b/],['Casacos & Jaquetas',/casaco|casaqueto|cardig|blazer|jaqueta|trench|\bcapa\b|colete|kimono|sobretudo|corta.?vento|parka/],['Regatas & Tops',/regata|\btop\b|crop|bustier|corset|frente unica/],['Blusas & Camisas',/blusa|camisa|camiseta|t-? ?shirt|manga|bata/],['Acessórios',/cinto|bolsa|oculos|colar|brinco|lenco|chapeu|bone|meia/]];
+  function catOf(it){if(it._cat)return it._cat;var d=fold(it.desc);for(var i=0;i<CATRULES.length;i++){if(CATRULES[i][1].test(d)){it._cat=CATRULES[i][0];return it._cat;}}it._cat='Outros';return it._cat;}
   var SIZE_ORD=['PP','P','M','G','GG','XG','Único','U'];
   function sizeKey(s){var i=SIZE_ORD.indexOf(s);if(i>=0)return '0'+i;if(/^\d/.test(s))return '1'+('0000'+s).slice(-5);return '2'+s;}
-  var ALLSIZES=[],ALLCORES=[],MCOUNT={};
+  var ALLSIZES=[],ALLCORES=[],MCOUNT={},CATS=[],CCOUNT={};
+  var CATORD=['Vestidos','Macacões','Conjuntos','Blusas & Camisas','Regatas & Tops','Calças','Shorts','Saias','Casacos & Jaquetas','Praia','Body','Acessórios','Outros'];
   var MARCAS_VIP=(function(){var o={};ITEMS.forEach(function(it){if(it.exclusivo)o[it.marca]=1;});return Object.keys(o);})();
   function emModo(it){return modoVIP?!!it.exclusivo:!it.exclusivo;}
   function recompute(){var base=ITEMS.filter(emModo);ALLSIZES=(function(){var o={};base.forEach(function(it){itSizes(it).forEach(function(s){if(s)o[s]=1;});});return Object.keys(o).sort(function(a,b){return sizeKey(a)<sizeKey(b)?-1:1;});})();
   ALLCORES=(function(){var o={};base.forEach(function(it){itCores(it).forEach(function(c){if(c)o[c]=1;});});return Object.keys(o).sort();})();
-  MCOUNT=(function(){var o={};base.forEach(function(it){o[it.marca]=(o[it.marca]||0)+1;});return o;})();}
-  function toggleVIP(){modoVIP=!modoVIP;fMarca='TODAS';fSizes={};fCores={};recompute();buildFilters();buildBrandBar();render();updateVIPbtn();updateFilterBtnLabel();closeSide();try{window.scrollTo(0,0);}catch(e){}}
+  MCOUNT=(function(){var o={};base.forEach(function(it){o[it.marca]=(o[it.marca]||0)+1;});return o;})();
+  CCOUNT=(function(){var o={};base.forEach(function(it){var c=catOf(it);o[c]=(o[c]||0)+1;});return o;})();
+  CATS=CATORD.filter(function(c){return CCOUNT[c];});}
+  function toggleVIP(){modoVIP=!modoVIP;fMarca='TODAS';fCat='TODAS';fSizes={};fCores={};recompute();buildFilters();buildBrandBar();buildCatBar();render();updateVIPbtn();updateFilterBtnLabel();closeSide();try{window.scrollTo(0,0);}catch(e){}}
   function updateVIPbtn(){var b=document.getElementById('vipBtn');if(b){b.hidden=!VIP;b.textContent=modoVIP?'← Catálogo':'✨ Área VIP';b.classList.toggle('on',modoVIP);}var bn=document.getElementById('vipBanner');if(bn)bn.hidden=!modoVIP;}
   window.toggleVIP=toggleVIP;
   recompute();
@@ -303,16 +316,21 @@ var ITEMS=[{"marca": "BARDÔH", "codigo": "", "desc": "Macacão tomara-que-caia 
   try{if(sessionStorage.getItem('fe_access')==='1'&&CPFOK){if(sessionStorage.getItem('fe_rules')==='1'){setTimeout(openCatalog,0);}else{setTimeout(showRules,0);}}}catch(e){}
   function openSide(){document.getElementById('side').classList.add('open');document.getElementById('sideov').classList.add('open');}
   function closeSide(){document.getElementById('side').classList.remove('open');document.getElementById('sideov').classList.remove('open');}
-  function openCatalog(){document.getElementById('gate').hidden=true;document.getElementById('rulesScreen').hidden=true;document.getElementById('hdr').hidden=false;document.getElementById('main').hidden=false;updateVIPbtn();buildFilters();buildBrandBar();render();updateFilterBtnLabel();updateBadge();loadLiveVesti();
+  function openCatalog(){document.getElementById('gate').hidden=true;document.getElementById('rulesScreen').hidden=true;document.getElementById('hdr').hidden=false;document.getElementById('main').hidden=false;updateVIPbtn();buildFilters();buildBrandBar();buildCatBar();render();updateFilterBtnLabel();updateBadge();loadLiveVesti();
     document.getElementById('filterBtn').addEventListener('click',openSide);
     document.getElementById('sideClose').addEventListener('click',closeSide);
     document.getElementById('sideov').addEventListener('click',closeSide);
-    document.getElementById('clearF').addEventListener('click',function(){fMarca='TODAS';fSizes={};fCores={};buildFilters();buildBrandBar();render();updateFilterBtnLabel();});}
+    document.getElementById('clearF').addEventListener('click',function(){fMarca='TODAS';fCat='TODAS';fSizes={};fCores={};var qq=document.getElementById('q');if(qq){qq.value='';fq='';}buildFilters();buildBrandBar();buildCatBar();render();updateFilterBtnLabel();});}
   function updateFilterBtnLabel(){var b=document.getElementById('filterBtn');if(!b)return;b.textContent=(fMarca&&fMarca!=='TODAS')?('🏷 '+fMarca):'🏷 Marcas e filtros';}
   function buildBrandBar(){var bb=document.getElementById('brandbar');if(!bb)return;bb.textContent='';
     function chip(m,label,count){var b=el('button',{class:'bchip','aria-pressed':(m===fMarca?'true':'false')});b.appendChild(el('span',{text:label}));if(count!=null)b.appendChild(el('span',{class:'n',text:String(count)}));b.addEventListener('click',function(){fMarca=m;buildFilters();buildBrandBar();render();updateFilterBtnLabel();try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(e){}});return b;}
     bb.appendChild(chip('TODAS','Todas',ITEMS.filter(emModo).length));
     (modoVIP?MARCAS_VIP:MARCAS).forEach(function(m){bb.appendChild(chip(m,m,MCOUNT[m]||0));});
+  }
+  function buildCatBar(){var cb=document.getElementById('catbar');if(!cb)return;cb.textContent='';
+    function chip(c,label,count){var b=el('button',{class:'cchip','aria-pressed':(c===fCat?'true':'false')});b.appendChild(el('span',{text:label}));if(count!=null)b.appendChild(el('span',{class:'n',text:String(count)}));b.addEventListener('click',function(){fCat=c;buildCatBar();render();try{b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});}catch(e){}});return b;}
+    cb.appendChild(chip('TODAS','Todas',ITEMS.filter(emModo).length));
+    CATS.forEach(function(c){cb.appendChild(chip(c,c,CCOUNT[c]||0));});
   }
   function buildFilters(){
     var mc=document.getElementById('fMarcas');mc.textContent='';
@@ -324,13 +342,14 @@ var ITEMS=[{"marca": "BARDÔH", "codigo": "", "desc": "Macacão tomara-que-caia 
     else{document.getElementById('gTams').style.display='';ALLSIZES.forEach(function(s){var b=el('button',{class:'fchip',text:s,'aria-pressed':(fSizes[s]?'true':'false')});b.addEventListener('click',function(){if(fSizes[s])delete fSizes[s];else fSizes[s]=1;buildFilters();render();});ts.appendChild(b);});}
     document.getElementById('gCores').style.display='none';
   }
-  document.getElementById('q').addEventListener('input',function(e){fq=e.target.value.toLowerCase();render();});
+  document.getElementById('q').addEventListener('input',function(e){fq=fold(e.target.value);render();});
   function filtered(){var sizSel=Object.keys(fSizes),corSel=Object.keys(fCores);return ITEMS.filter(function(it){
     if((!!it.exclusivo)!==modoVIP)return false;
     if(fMarca!=='TODAS'&&it.marca!==fMarca)return false;
+    if(fCat!=='TODAS'&&catOf(it)!==fCat)return false;
     if(sizSel.length){var s=itSizes(it);if(!s.some(function(x){return fSizes[x];}))return false;}
     if(corSel.length){var c=itCores(it);if(!c.some(function(x){return fCores[x];}))return false;}
-    if(fq){var h=(it.marca+' '+it.desc+' '+it.cor+' '+it.codigo+' '+itCores(it).join(' ')+' '+itSizes(it).join(' ')).toLowerCase();if(h.indexOf(fq)<0)return false;}
+    if(fq){var h=fold(it.marca+' '+it.desc+' '+it.cor+' '+it.codigo+' '+itCores(it).join(' ')+' '+itSizes(it).join(' ')+' '+catOf(it));if(h.indexOf(fq)<0)return false;}
     return true;});}
   function render(){var g=document.getElementById('grid');g.textContent='';var arr=filtered();document.getElementById('count').textContent=arr.length+(arr.length===1?' peça':' peças');if(modoVIP&&!arr.length){document.getElementById('count').textContent='';g.appendChild(el('div',{class:'vipempty'},el('p',{text:'Em breve novidades exclusivas para você 💛'})));return;}arr.forEach(function(it){g.appendChild(cardOf(it));});}
   function cardOf(it){
@@ -507,7 +526,7 @@ var ITEMS=[{"marca": "BARDÔH", "codigo": "", "desc": "Macacão tomara-que-caia 
     if(!VESTI_LIVE||!VESTI_LIVE.length)return;
     var note=el('div',{class:'liveload',text:'Carregando catálogos ao vivo (Gitaa, Dadri, Kesses)…'});
     var cnt=document.getElementById('count');if(cnt&&cnt.parentNode)cnt.parentNode.insertBefore(note,cnt.nextSibling);
-    Promise.all(VESTI_LIVE.map(function(cfg){return vestiList(cfg).then(function(items){if(items&&items.length){Array.prototype.push.apply(ITEMS,items);recompute();buildFilters();render();}}).catch(function(){});})).then(function(){if(note&&note.remove)note.remove();});
+    Promise.all(VESTI_LIVE.map(function(cfg){return vestiList(cfg).then(function(items){if(items&&items.length){Array.prototype.push.apply(ITEMS,items);recompute();buildFilters();buildBrandBar();buildCatBar();render();}}).catch(function(){});})).then(function(){if(note&&note.remove)note.remove();});
   }
 })();
 </script>
